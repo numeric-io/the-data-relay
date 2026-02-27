@@ -1,0 +1,107 @@
+<!-- Self-Contained Mermaid HTML Rendering -->
+<!--                                       -->
+<!-- Generate a standalone dark-themed HTML file that renders Mermaid diagrams  -->
+<!-- with zero local dependencies — just open in a browser.                    -->
+<!--                                       -->
+<!-- source: status.py (~/configs/minimal/scripts/status.py)                   -->
+<!-- created: 2026-02-21                                                       -->
+<!-- tags: code-design                                                         -->
+<!--                                       -->
+<!-- The key insight: mermaid.js publishes an ESM module on jsdelivr, so you    -->
+<!-- can import it directly in a <script type="module"> tag without any build   -->
+<!-- tooling, npm, or local files. Combined with `startOnLoad: true`, any       -->
+<!-- <pre class="mermaid"> block in the document is automatically rendered.     -->
+<!--                                       -->
+<!-- This pattern is useful any time you want to render structured diagrams     -->
+<!-- outside of tools that have native Mermaid support (Obsidian, GitHub).      -->
+<!-- Use cases: CLI tool output (like gjust graph), generated reports, quick    -->
+<!-- visualizations during debugging. The HTML is fully self-contained — you    -->
+<!-- can email it, save it, or open it on any machine with a browser.           -->
+<!--                                       -->
+<!-- The Catppuccin Mocha color palette (#1e1e2e background, #cdd6f4 text,     -->
+<!-- #89b4fa headings, #313244 borders, #6c7086 muted) gives a cohesive dark   -->
+<!-- theme that pairs well with Mermaid's built-in 'dark' theme.               -->
+<!--                                       -->
+<!-- References:                                                               -->
+<!-- - https://mermaid.js.org/config/usage.html                                -->
+<!-- - https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs       -->
+<!-- - https://github.com/catppuccin/catppuccin (Mocha palette)                -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mermaid Diagram</title>
+
+    <!-- The magic: ESM import from jsdelivr CDN. No npm, no build step.
+         Pin to a major version (@11) for stability — minor updates are
+         backwards-compatible. `startOnLoad: true` means any <pre class="mermaid">
+         block is rendered automatically on DOMContentLoaded. -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    </script>
+
+    <!-- Catppuccin Mocha palette for a cohesive dark theme. -->
+    <style>
+        body {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            font-family: system-ui, -apple-system, sans-serif;
+            padding: 2rem 3rem;
+            margin: 0;
+        }
+        h1 {
+            color: #89b4fa;
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #313244;
+            padding-bottom: 0.5rem;
+        }
+        h1:first-of-type { margin-top: 0; }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+        footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #313244;
+            color: #6c7086;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Each diagram is a <pre class="mermaid"> block. Mermaid parses the text
+     content and replaces it with an SVG. Multiple diagrams per page work fine. -->
+
+<h1>Example: Flowchart</h1>
+<pre class="mermaid">
+flowchart TD
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Action]
+    B -->|No| D[Other Action]
+    C --> E[End]
+    D --> E
+</pre>
+
+<footer>Self-contained Mermaid rendering — no dependencies beyond a browser.</footer>
+</body>
+</html>
+
+<!-- Notes:
+     - To generate programmatically, use Python's string formatting or f-strings
+       to inject diagram content into the <pre class="mermaid"> blocks. When using
+       Python's str.format(), double the curly braces in CSS/JS ({{ and }}) to
+       escape them.
+     - The `theme: 'dark'` option in mermaid.initialize() applies Mermaid's
+       built-in dark palette to node fills, edges, and text. It pairs well
+       with the Catppuccin body styling but they're independent — you can
+       change one without the other.
+     - For multiple sections (like gjust graph does per-domain), generate
+       an <h1> + <pre class="mermaid"> pair for each and concatenate.
+     - Opening the file: `xdg-open file.html` on Linux, `open file.html` on macOS. -->

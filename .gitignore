@@ -1,0 +1,6 @@
+# Obsidian
+.obsidian/
+
+# System
+.DS_Store
+.trash/
